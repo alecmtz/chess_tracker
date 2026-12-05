@@ -21,7 +21,15 @@ chess_api = ChessAPI()
 
 
 def get_student_ids(gs: GoogleSheets) -> list:
-    return gs.get_students().get("student_id").to_list()
+
+    students_list = gs.get_students().get("student_id").to_list()
+
+    # Check for duplicates
+    if len(students_list) != len(set(students_list)):
+        # Cast to dict to remove duplicates, then convert back to a list
+        students_list = list(dict.fromkeys(students_list))
+
+    return students_list
 
 
 def get_updated_ids(ids: list, raw_data: RawStorage):
@@ -99,7 +107,6 @@ def main():
         elif user_answer == 'tournament' or '100':
             # Initialize storage
             raw_data = RawStorage(section=user_answer)
-            num_days = 0
 
             # Start time
             start = time.time()
@@ -109,9 +116,6 @@ def main():
             student_ids = get_student_ids(gs=google_sheets)
 
             if user_answer == "tournament":
-
-                # Get the num of days from user
-                num_days = get_days_from_user()
 
                 # Check if there's existing data before calling API
                 updated_ids = get_updated_ids(ids=student_ids, raw_data=raw_data)
@@ -125,6 +129,9 @@ def main():
             # ---------------- STEP 2: Load / Transform Data ----------------
             # Load data
             saved_data = raw_data.load()
+
+            # Get the num of days from user
+            num_days = get_days_from_user()
 
             # Transform raw data into a dataframe
             df = transform.to_dataframe(saved_data=saved_data, section=user_answer)
