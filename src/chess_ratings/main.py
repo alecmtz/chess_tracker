@@ -3,6 +3,7 @@ import time
 import csv
 import transform
 import pandas as pd
+import sys
 
 from datetime import datetime, timedelta
 from collections import Counter
@@ -23,11 +24,14 @@ chess_api = ChessAPI()
 def get_student_ids(gs: GoogleSheets) -> list:
 
     students_list = gs.get_students().get("student_id").to_list()
+    original_list = len(students_list)
+    set_list = len(set(students_list))
 
     # Check for duplicates
-    if len(students_list) != len(set(students_list)):
+    if original_list != set_list:
         # Cast to dict to remove duplicates, then convert back to a list
         students_list = list(dict.fromkeys(students_list))
+        print(f"{original_list - set_list} duplicates removed.")
 
     return students_list
 
@@ -102,9 +106,7 @@ def main():
     while not done:
         user_answer = input("Type 'tournament' or '100' (top-100) or 'exit': ").lower()
 
-        if user_answer == 'exit':
-            done = True
-        elif user_answer == 'tournament' or '100':
+        if user_answer == 'tournament' or '100':
             # Initialize storage
             raw_data = RawStorage(section=user_answer)
 
@@ -124,7 +126,11 @@ def main():
                 if updated_ids:
                     student_ids = updated_ids
 
-            call_us_chess_data(data_request=user_answer, student_ids=student_ids, raw_data=raw_data)
+            try:
+                call_us_chess_data(data_request=user_answer, student_ids=student_ids, raw_data=raw_data)
+            except KeyboardInterrupt:
+                print(f"Program interrupted by user. Exiting..")
+                sys.exit(130)
 
             # ---------------- STEP 2: Load / Transform Data ----------------
             # Load data
@@ -150,6 +156,8 @@ def main():
             seconds = int(elapsed % 60)
             print(f"Total runtime: {minutes}m {seconds}s")
 
+        elif user_answer == 'exit':
+            done = True
         else:
             print("Whooops.. try again. Please type 'tournament' or '100'")
 
