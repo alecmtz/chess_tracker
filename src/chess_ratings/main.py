@@ -43,6 +43,18 @@ def get_top_100_data(raw_data: RawStorage):
     data = raw_data.load()
 
 
+def get_days_from_user() -> int:
+    while True:
+        try:
+            days = int(input("How many days back? (1-15): "))
+        except ValueError:
+            print("Please enter a whole number.")
+            continue
+        if 0 < days < 16:
+            return days
+        print("Please enter a number ranging from 1 - 15.")
+
+
 def call_us_chess_data(raw_data: RawStorage, data_request: str, student_ids: list):  # (data_request: str | None, ids: list | None):
     count = 0
     unknown_ids = []
@@ -50,7 +62,6 @@ def call_us_chess_data(raw_data: RawStorage, data_request: str, student_ids: lis
     len_student_ids = len(student_ids)
 
     if data_request == "tournament":
-
         for player_id in student_ids:
             # Call the API
             api_response = chess_api.get_tournament_data(player_id=player_id)
@@ -88,6 +99,7 @@ def main():
         elif user_answer == 'tournament' or '100':
             # Initialize storage
             raw_data = RawStorage(section=user_answer)
+            num_days = 0
 
             # Start time
             start = time.time()
@@ -97,6 +109,10 @@ def main():
             student_ids = get_student_ids(gs=google_sheets)
 
             if user_answer == "tournament":
+
+                # Get the num of days from user
+                num_days = get_days_from_user()
+
                 # Check if there's existing data before calling API
                 updated_ids = get_updated_ids(ids=student_ids, raw_data=raw_data)
 
@@ -114,7 +130,7 @@ def main():
             df = transform.to_dataframe(saved_data=saved_data, section=user_answer)
 
             # Get last week tournament data
-            df = transform.filter_recent(df=df, days=7)
+            df = transform.filter_recent(df=df, days=num_days)
             print(df)
 
             # ---------------- Step 3: Load data ----------------
