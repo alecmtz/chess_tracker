@@ -66,7 +66,7 @@ class GoogleSheets:
             tournament_sheet.append_rows(rows)
             print("Data was uploaded successfully")
         except Exception as e:
-            backup_path = self._save_backup_csv(rows)
+            backup_path = self._save_backup_csv(rows, dataset="tournament")
             print(f"Upload failed: {e}")
             print(f"Your data was saved to {backup_path}")
 
@@ -81,7 +81,7 @@ class GoogleSheets:
             tournament_sheet.append_rows(rows)
             print("Data was uploaded successfully")
         except Exception as e:
-            backup_path = self._save_backup_csv(rows)
+            backup_path = self._save_backup_csv(rows, dataset="top_100")
             print(f"Upload failed: {e}")
             print(f"Your data was saved to {backup_path}")
 
@@ -133,7 +133,7 @@ class GoogleSheets:
         else:
             # Create duplicate with today's date
             print(f"Warning: A sheet for {self.today} already exists. Creating duplicate '{self.today} (1)'. If you"
-                  f" run it again I will crash :)")
+                  f" run it again today it will skip the Google Sheets upload and save the data to a backup CSV :)")
             tournament_sheet = self.spreadsheet.add_worksheet(title=f"{self.today} (1)", rows=len_data,
                                                               cols=GoogleSheets.TOP_100_NUM_COLUMNS)
         tournament_sheet.append_row(GoogleSheets.TOP_100_COLUMN_TITLES)
@@ -169,13 +169,18 @@ class GoogleSheets:
         return df
 
     @staticmethod
-    def _save_backup_csv(rows: list) -> Path:
+    def _save_backup_csv(rows: list, dataset: str) -> Path:
         """ Writes rows to a timestamped CSV next to the script and returns its path. """
         DATA_DIR.mkdir(parents=True, exist_ok=True)
         path = DATA_DIR / f"backup_{dt.datetime.now():%Y-%m-%d_%H%M%S}.csv"
         with open(path, "w", newline="", encoding="utf-8") as f:
             writer = csv.writer(f)
-            writer.writerow(GoogleSheets.TOURNAMENT_COLUMN_TITLES)
+
+            if dataset == "tournament":
+                writer.writerow(GoogleSheets.TOURNAMENT_COLUMN_TITLES)
+            elif dataset == "top_100":
+                writer.writerow(GoogleSheets.TOP_100_COLUMN_TITLES)
+
             writer.writerows(rows)
         return path
 
