@@ -35,7 +35,8 @@ class GoogleSheets:
         "Student Id",
         "Rating",
         "State",
-        "Age"
+        "Age",
+        "Report Date"
     ]
     TOP_100_NUM_COLUMNS = len(TOP_100_COLUMN_TITLES)
 

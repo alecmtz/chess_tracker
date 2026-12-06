@@ -17,29 +17,28 @@ TOP_100_COLUMNS = {
     "rating": "Rating",
     "stateRep": "State",
     "category": "Age",
+    "reportDate": "Report Date"
 }
 
 
-def to_dataframe(saved_data: dict, section: str) -> pd.DataFrame:
-    if section == "tournament":
-        return tournament_dataframe(saved_data=saved_data)
-    elif section == "100":
-        return top_100_dataframe(saved_data=saved_data)
+def to_dataframe(data: dict, request: str) -> pd.DataFrame:
+    if request == "tournament":
+        return tournament_dataframe(data=data)
+    elif request == "100":
+        return top_100_dataframe(data=data)
 
 
-def top_100_dataframe(saved_data: dict) -> pd.DataFrame:
+def top_100_dataframe(data: dict) -> pd.DataFrame:
     records = [
         {**data, "category": category}
-        for category, data in saved_data.items()
+        for category, data in data.items()
         if data is not None
     ]
-
-    print(records[:1])
 
     df = pd.json_normalize(
         records,
         record_path="topPlayers",
-        meta=["category"]
+        meta=["category", "reportDate"]
     )
     return df.rename(columns=TOP_100_COLUMNS)[list(TOP_100_COLUMNS.values())]
 
@@ -50,10 +49,10 @@ def filter_top_students(df: pd.DataFrame, student_ids) -> pd.DataFrame:
 
 
 # Private method
-def tournament_dataframe(saved_data: dict) -> pd.DataFrame:
+def tournament_dataframe(data: dict) -> pd.DataFrame:
     # Create list to collect data in a cheap python container (dict), build the df once at the end
     sections = []
-    for player_id, data in saved_data.items():
+    for player_id, data in data.items():
         if data is not None:
             for s in data["items"]:
                 # Check rating records is not empty
