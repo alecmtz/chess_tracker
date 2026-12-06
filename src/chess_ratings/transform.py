@@ -14,6 +14,7 @@ TOURNAMENT_COLUMNS = {
 TOP_100_COLUMNS = {
     "ordinal": "Position",
     "id": "Student Id",
+    "gender": "Gender",
     "rating": "Rating",
     "stateRep": "State",
     "category": "Age",
@@ -34,6 +35,8 @@ def top_100_dataframe(data: dict) -> pd.DataFrame:
         for category, data in data.items()
         if data is not None
     ]
+
+    print(records[:1])
 
     df = pd.json_normalize(
         records,

@@ -1,14 +1,21 @@
 # import requests
 #
-# url = "https://ratings-api.uschess.org/api/v1/members/31619200/sections?Offset=0&Size=10"
+# url = "https://ratings-api.uschess.org/api/v1/members/31944202/sections?Offset=0&Size=10"
 # r = requests.get(url, timeout=10)
 # print(r.status_code)
 # print(dict(r.headers))
 # print("*******")
 # print(r.json())
 
-from pathlib import Path
+import csv
+from datetime import datetime
+from raw_storage import RawStorage
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-DATA_DIR = PROJECT_ROOT
-print(DATA_DIR)
+data = RawStorage(section="tournament")
+saved_data = data.load()
+
+
+for key, value in saved_data.items():
+    print(value)
+
+

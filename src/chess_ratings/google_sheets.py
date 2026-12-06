@@ -33,6 +33,7 @@ class GoogleSheets:
     TOP_100_COLUMN_TITLES = [
         "Position",
         "Student Id",
+        "Gender",
         "Rating",
         "State",
         "Age",
@@ -130,7 +131,7 @@ class GoogleSheets:
             print(f"New sheet has been created with today's date: {self.today}")
         else:
             # Create duplicate with today's date
-            print(f"Warning: A sheet for {self.today} already exists. Creating duplicate '{self.today} (1)'. If you"
+            print(f"Warning: A sheet for {self.today} already exists. Creating duplicate 'top-100 {self.today} (1)'. If you"
                   f" run it again today it will skip the Google Sheets upload and save the data to a backup CSV :)")
             tournament_sheet = self.spreadsheet.add_worksheet(title=f"{self.today} (1)", rows=len_data,
                                                               cols=GoogleSheets.TOP_100_NUM_COLUMNS)

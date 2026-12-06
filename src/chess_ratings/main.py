@@ -51,11 +51,6 @@ def get_updated_ids(ids: list, raw_data: RawStorage):
     return student_ids
 
 
-def get_top_100_data(raw_data: RawStorage):
-    # Load data
-    data = raw_data.load()
-
-
 def get_days_from_user() -> int:
     while True:
         try:
@@ -168,7 +163,7 @@ def main():
             # Fetch student IDS
             student_ids = get_student_ids(gs=google_sheets)
 
-            # extract_data(data_request=user_answer, student_ids=student_ids, storage=raw_data_storage)
+            extract_data(data_request=user_answer, student_ids=student_ids, storage=raw_data_storage)
 
             # ---------------- STEP 2: Load / Transform Data ----------------
             # Load data
@@ -179,7 +174,7 @@ def main():
             # ---------------- Step 3: Load data ----------------
             load_data(data_request=user_answer, data=df)
 
-            # Generate report
+            # ---------------- GENERATE REPORT ----------------
             if user_answer == "tournament":
                 today = f"{datetime.now():%Y-%m-%d_%H%M%S}"
                 with open(DATA_DIR / f"missing_ids_{today}.csv", "w", newline="") as f:
@@ -197,6 +192,9 @@ def main():
             minutes = int(elapsed // 60)
             seconds = int(elapsed % 60)
             print(f"Total runtime: {minutes}m {seconds}s")
+
+            print("****************** END OF THE PROGRAM ******************\n")
+            print("                   (Now a sassy dance)                   \n")
 
         elif user_answer == 'exit':
             print("Goodbye! ;)")
