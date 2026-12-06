@@ -102,11 +102,10 @@ def call_us_chess_data(raw_data: RawStorage, data_request: str, student_ids: lis
 def main():
     print("\n****************** WELCOME TO THE LIFE OF AUTOMATION ******************\n")
 
-    done = False
-    while not done:
+    while True:
         user_answer = input("Type 'tournament' or '100' (top-100) or 'exit': ").lower()
 
-        if user_answer == 'tournament' or '100':
+        if user_answer == 'tournament' or user_answer == '100':
             # Initialize storage
             raw_data = RawStorage(section=user_answer)
 
@@ -117,38 +116,43 @@ def main():
             # Fetch student IDS
             student_ids = get_student_ids(gs=google_sheets)
 
-            if user_answer == "tournament":
-
-                # Check if there's existing data before calling API
-                updated_ids = get_updated_ids(ids=student_ids, raw_data=raw_data)
-
-                # Update the student list
-                if updated_ids:
-                    student_ids = updated_ids
-
-            try:
-                call_us_chess_data(data_request=user_answer, student_ids=student_ids, raw_data=raw_data)
-            except KeyboardInterrupt:
-                print(f"Program interrupted by user. Exiting..")
-                sys.exit(130)
+            # if user_answer == "tournament":
+            #     # Check if there's existing data before calling API
+            #     updated_ids = get_updated_ids(ids=student_ids, raw_data=raw_data)
+            #
+            #     # Update the student list
+            #     if updated_ids:
+            #         student_ids = updated_ids
+            #
+            # try:
+            #     call_us_chess_data(data_request=user_answer, student_ids=student_ids, raw_data=raw_data)
+            # except KeyboardInterrupt:
+            #     print(f"Program interrupted by user. Exiting..")
+            #     sys.exit(130)
 
             # ---------------- STEP 2: Load / Transform Data ----------------
             # Load data
             saved_data = raw_data.load()
 
-            # Get the num of days from user
-            num_days = get_days_from_user()
-
             # Transform raw data into a dataframe
             df = transform.to_dataframe(saved_data=saved_data, section=user_answer)
 
-            # Get last week tournament data
-            df = transform.filter_recent(df=df, days=num_days)
-            print(df)
+            if user_answer == "tournament":
+                # Get the num of days from user
+                num_days = get_days_from_user()
+
+                # Get last week tournament data
+                df = transform.filter_recent_tournaments(df=df, days=num_days)
+            else:
+                df = transform.filter_top_students(df=df, student_ids=student_ids)
 
             # ---------------- Step 3: Load data ----------------
             # Upload to google sheets
-            google_sheets.load_tournament_data(df=df)
+            if user_answer == "tournament":
+                google_sheets.load_tournament_data(df=df)
+            else:
+                print("before loading\n", df)
+                google_sheets.load_top_player_sheet(df=df)
 
             # ---------------- Stop Timer ----------------
             elapsed = time.time() - start
@@ -157,7 +161,8 @@ def main():
             print(f"Total runtime: {minutes}m {seconds}s")
 
         elif user_answer == 'exit':
-            done = True
+            print("Goodbye! ;)")
+            return False
         else:
             print("Whooops.. try again. Please type 'tournament' or '100'")
 

@@ -1,7 +1,7 @@
 import pandas as pd
 from datetime import date, timedelta
 
-COLUMNS = {
+TOURNAMENT_COLUMNS = {
     "event.endDate": "Tournament End Date",
     "event.stateCode": "Tournament State",
     "event.name": "Event",
@@ -11,10 +11,42 @@ COLUMNS = {
     "postRating": "Post-Rating",
 }
 
+TOP_100_COLUMNS = {
+    "ordinal": "Position",
+    "id": "Student Id",
+    "rating": "Rating",
+    "stateRep": "State",
+    "category": "Age",
+}
+
 
 def to_dataframe(saved_data: dict, section: str) -> pd.DataFrame:
     if section == "tournament":
         return tournament_dataframe(saved_data=saved_data)
+    elif section == "100":
+        return top_100_dataframe(saved_data=saved_data)
+
+
+def top_100_dataframe(saved_data: dict) -> pd.DataFrame:
+    records = [
+        {**data, "category": category}
+        for category, data in saved_data.items()
+        if data is not None
+    ]
+
+    print(records[:1])
+
+    df = pd.json_normalize(
+        records,
+        record_path="topPlayers",
+        meta=["category"]
+    )
+    return df.rename(columns=TOP_100_COLUMNS)[list(TOP_100_COLUMNS.values())]
+
+
+def filter_top_students(df: pd.DataFrame, student_ids) -> pd.DataFrame:
+    my_ids = set(map(str, student_ids))
+    return df[df["Student Id"].isin(my_ids)].reset_index(drop=True)
 
 
 # Private method
@@ -35,10 +67,10 @@ def tournament_dataframe(saved_data: dict) -> pd.DataFrame:
         record_path="ratingRecords",
         meta=["Student Id", "sectionName", ["event", "name"], ["event", "stateCode"], ["event", "endDate"]],
     )
-    return df.rename(columns=COLUMNS)[["Student Id", *COLUMNS.values()]]
+    return df.rename(columns=TOURNAMENT_COLUMNS)[["Student Id", *TOURNAMENT_COLUMNS.values()]]
 
 
-def filter_recent(df: pd.DataFrame, days: int = 7, today: date | None = None) -> pd.DataFrame:
+def filter_recent_tournaments(df: pd.DataFrame, days: int = 7, today: date | None = None) -> pd.DataFrame:
     today = today or date.today()
     cutoff = pd.Timestamp(today - timedelta(days=days))
     end_dates = pd.to_datetime(df["Tournament End Date"])

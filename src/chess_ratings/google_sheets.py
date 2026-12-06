@@ -19,11 +19,25 @@ class GoogleSheets:
     SPREADSHEET_ID = "1PuM3GgFI9z6B0_WU3itMjzDcihk5C1KaT1i0CXIXI7E"
     SERVICE_ACCOUNT = SECRETS_DIR / "service_account_susan.json"
     STUDENT_WORKSHEET = "Student Information"
-    TOURNAMENT_NUM_COLUMNS = 8
-    TOURNAMENT_COLUMN_TITLES = ["Student Id", "Tournament End Date", "Tournament State", "Event", "Section",
-                                "Rating System", "Pre-Rating", "Post-Rating"]
-    TOP_100_COLUMN_TITLES = ["Position", "Student Id", "Age"]
-    TOP_100_NUM_COLUMNS = 3
+    TOURNAMENT_COLUMN_TITLES = [
+        "Student Id",
+        "Tournament End Date",
+        "Tournament State",
+        "Event",
+        "Section",
+        "Rating System",
+        "Pre-Rating",
+        "Post-Rating"
+    ]
+    TOURNAMENT_NUM_COLUMNS = len(TOURNAMENT_COLUMN_TITLES)
+    TOP_100_COLUMN_TITLES = [
+        "Position",
+        "Student Id",
+        "Rating",
+        "State",
+        "Age"
+    ]
+    TOP_100_NUM_COLUMNS = len(TOP_100_COLUMN_TITLES)
 
     def __init__(self):
         """
@@ -55,17 +69,20 @@ class GoogleSheets:
             print(f"Upload failed: {e}")
             print(f"Your data was saved to {backup_path}")
 
-    def load_top_player_sheet(self, data_to_upload: list) -> None:
-        """
-        Creates a new dated worksheet and uploads tournament rows to it.
+    def load_top_player_sheet(self, df: pd.DataFrame) -> None:
+        rows = []
+        try:
+            # Copy df then convert df to list
+            df = df.copy()
+            rows = df.astype(object).where(df.notna(), "").values.tolist()
 
-        Args:
-            data_to_upload: 2D list of tournament rows to append where each
-                            inner list corresponds to COLUMN_TITLES order.
-        """
-        tournament_sheet = self.create_new_top_player_sheet(rows_of_data=data_to_upload)
-        tournament_sheet.append_rows(data_to_upload)
-        print("Data was uploaded successfully")
+            tournament_sheet = self.create_new_top_player_sheet(rows_of_data=rows)
+            tournament_sheet.append_rows(rows)
+            print("Data was uploaded successfully")
+        except Exception as e:
+            backup_path = self._save_backup_csv(rows)
+            print(f"Upload failed: {e}")
+            print(f"Your data was saved to {backup_path}")
 
     def create_new_tournament_sheet(self, rows_of_data: list) -> gspread.Worksheet:
         """

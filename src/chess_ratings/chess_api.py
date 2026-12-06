@@ -76,8 +76,13 @@ class ChessAPI:
 
         return res
 
-    def get_top_players(self, age: str) -> dict | None:
-        url = f"{self.base_endpoint}{ChessAPI.TOP_PLAYERS_ENDPOINT}{age}"
+    def get_top_players(self, age: str, date: str | None) -> dict | None:
+        url = ""
+        if date:
+            url = f"{self.base_endpoint}{ChessAPI.TOP_PLAYERS_ENDPOINT}{age}?Date={date}"
+        else:
+            url = f"{self.base_endpoint}{ChessAPI.TOP_PLAYERS_ENDPOINT}{age}"
+
         response = self._get(url, label=f"top players Regular {age}")
 
         if response is None:
