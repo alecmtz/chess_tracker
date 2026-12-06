@@ -1,0 +1,32 @@
+""" Every tunable value in one place. Only the two machine-specific values come from .env. """
+
+import os
+from dotenv import load_dotenv
+from paths import PROJECT_ROOT, SECRETS_DIR
+
+load_dotenv(PROJECT_ROOT / ".env")
+
+# ---- From .env ----
+SPREADSHEET_ID = os.environ["SPREADSHEET_ID"]
+SERVICE_ACCOUNT_FILE = SECRETS_DIR / os.environ["SERVICE_ACCOUNT_FILE"]
+
+# ---- US Chess API ----
+# API_BASE_URL = "https:// ratings-api.uschess.org/api/v1/"
+# RATING_TYPE = "Regular"
+# SECTIONS_PAGE_SIZE = 10
+# REQUEST_TIMEOUT = 10        # seconds
+# REQUEST_INTERVAL = 0.5      # polite pause before every request
+# MAX_ATTEMPTS = 5
+# BASE_DELAY = 5              # seconds before the first retry; doubles each time
+# MAX_DELAY = 120             # cap on any single wait
+
+# ---- Pipeline ----
+AGES = ["7andUnder", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18"]  # also: Under21, 50Plus, 65Plus
+MAX_DAYS_BACK = 15
+MIN_YEAR = 2014
+
+# ---- Google Sheets ----
+STUDENT_WORKSHEET = "Student Information"
+STUDENT_NAME_COLUMN = "student_name"
+STUDENT_ID_COLUMN = "student_id"    # header after lowercasing and replacing spaces with underscores
+SHEET_ROW_BUFFER = 10

@@ -18,23 +18,8 @@ MAX_CONSECUTIVE_RATE_LIMITS = 5
 AGES = ["7andUnder", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18"]  # "Under21", "50Plus", "65Plus"]
 
 # Initialize google sheets, chess org and data store
-google_sheets = GoogleSheets()
+gs = GoogleSheets()
 chess_api = ChessAPI()
-
-
-def get_student_ids(gs: GoogleSheets) -> list:
-
-    students_list = gs.get_students().get("student_id").to_list()
-    original_list = len(students_list)
-    set_list = len(set(students_list))
-
-    # Check for duplicates
-    if original_list != set_list:
-        # Cast to dict to remove duplicates, then convert back to a list
-        students_list = list(dict.fromkeys(students_list))
-        print(f"{original_list - set_list} duplicates removed.")
-
-    return students_list
 
 
 def get_updated_ids(ids: list, raw_data: RawStorage):
@@ -126,9 +111,9 @@ def extract_data(data_request: str, student_ids: list, storage: RawStorage):
 def load_data(data_request: str, data: pd.DataFrame):
     # Upload to google sheets
     if data_request == "tournament":
-        google_sheets.load_tournament_data(df=data)
+        gs.load_tournament_data(df=data)
     elif data_request == "100":
-        google_sheets.load_top_player_sheet(df=data)
+        gs.load_top_player_sheet(df=data)
 
 
 def transform_data(data: dict, data_request: str, student_ids: list | None) -> pd.DataFrame:
@@ -161,7 +146,7 @@ def main():
 
             # ---------------- STEP 1: Extract Data ----------------
             # Fetch student IDS
-            student_ids = get_student_ids(gs=google_sheets)
+            student_ids = gs.get_student_ids()
 
             extract_data(data_request=user_answer, student_ids=student_ids, storage=raw_data_storage)
 
