@@ -55,6 +55,15 @@ class GoogleSheets:
         # Get today's date
         self.today = dt.date.today()
 
+    def get_student_spreadsheet(self) -> pd.DataFrame:
+        """ Returns the Student Information worksheet as a cleaned pandas DataFrame """
+        return self._convert_to_df(self.student_sheet)
+
+    def get_students(self) -> pd.DataFrame:
+        """ Returns a list of all student US Chess IDs from the Student Information sheet """
+        # return self.get_student_spreadsheet().get("student_id").to_list()
+        return self.get_student_spreadsheet()
+
     def load_tournament_data(self, df: pd.DataFrame) -> None:
         rows = []
         try:
@@ -86,18 +95,7 @@ class GoogleSheets:
             print(f"Your data was saved to {backup_path}")
 
     def create_new_tournament_sheet(self, rows_of_data: list) -> gspread.Worksheet:
-        """
-        Creates a new worksheet titled with today's date and adds column headers.
 
-        If a sheet for today already exists, creates a duplicate titled
-        '{date} (1)' and warns the user.
-
-        Args:
-            rows_of_data: List of rows used to calculate the required sheet size.
-
-        Returns:
-            The newly created gspread Worksheet object.
-        """
         len_data = len(rows_of_data) + 10  # Added 10 for extra buffering
 
         try:
@@ -139,15 +137,6 @@ class GoogleSheets:
         tournament_sheet.append_row(GoogleSheets.TOP_100_COLUMN_TITLES)
 
         return tournament_sheet
-
-    def get_student_spreadsheet(self) -> pd.DataFrame:
-        """ Returns the Student Information worksheet as a cleaned pandas DataFrame """
-        return self._convert_to_df(self.student_sheet)
-
-    def get_students(self) -> pd.DataFrame:
-        """ Returns a list of all student US Chess IDs from the Student Information sheet """
-        # return self.get_student_spreadsheet().get("student_id").to_list()
-        return self.get_student_spreadsheet()
 
     @staticmethod
     def _convert_to_df(datasheet) -> pd.DataFrame:

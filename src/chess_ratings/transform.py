@@ -43,11 +43,6 @@ def top_100_dataframe(data: dict) -> pd.DataFrame:
     return df.rename(columns=TOP_100_COLUMNS)[list(TOP_100_COLUMNS.values())]
 
 
-def filter_top_students(df: pd.DataFrame, student_ids) -> pd.DataFrame:
-    my_ids = set(map(str, student_ids))
-    return df[df["Student Id"].isin(my_ids)].reset_index(drop=True)
-
-
 # Private method
 def tournament_dataframe(data: dict) -> pd.DataFrame:
     # Create list to collect data in a cheap python container (dict), build the df once at the end
@@ -67,6 +62,11 @@ def tournament_dataframe(data: dict) -> pd.DataFrame:
         meta=["Student Id", "sectionName", ["event", "name"], ["event", "stateCode"], ["event", "endDate"]],
     )
     return df.rename(columns=TOURNAMENT_COLUMNS)[["Student Id", *TOURNAMENT_COLUMNS.values()]]
+
+
+def filter_top_students(df: pd.DataFrame, student_ids) -> pd.DataFrame:
+    my_ids = set(map(str, student_ids))
+    return df[df["Student Id"].isin(my_ids)].reset_index(drop=True)
 
 
 def filter_recent_tournaments(df: pd.DataFrame, days: int = 7, today: date | None = None) -> pd.DataFrame:

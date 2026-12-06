@@ -6,6 +6,7 @@ import pandas as pd
 import sys
 
 from datetime import datetime, timedelta
+from paths import DATA_DIR
 from collections import Counter
 
 from chess_api import ChessAPI
@@ -67,48 +68,42 @@ def get_days_from_user() -> int:
         print("Please enter a number ranging from 1 - 15.")
 
 
-def call_us_chess_data(raw_data: RawStorage, data_request: str, student_ids: list):  # (data_request: str | None, ids: list | None):
-    count = 0
-    unknown_ids = []
+def get_dates_from_user() -> str | None:
+    while True:
+        answer = input("If you want current's month enter 'current' or a specific date 'YYYY-MM': ").lower()
 
-    len_student_ids = len(student_ids)
+        if answer == "current":
+            return None
+        else:
+            try:
+                date = datetime.strptime(answer, "%Y-%m")
+                if date.year < 2014:
+                    print("Please enter a year starting from 2014.")
+                    continue
+                else:
+                    return datetime.strptime(answer, "%Y-%m").strftime("%Y-%m")
+            except ValueError:
+                print("Enter whole numbers (e.g 2026-04) or 'current' for the current month.")
 
+
+def call_us_chess_data(raw_data: RawStorage, data_request: str, student_ids: list):
     if data_request == "tournament":
         for player_id in student_ids:
+
             # Call the API
             api_response = chess_api.get_tournament_data(player_id=player_id)
 
             # If we get data back save on disk immediately
             if api_response is not None:
                 raw_data.save(player_id=player_id, data=api_response)
-                count += 1
-                print(f"COMPLETED: {count}/{len_student_ids}")
             else:
                 raw_data.save(player_id=player_id, data=None)
-                unknown_ids.append(player_id)
-                print(f"NOT COMPLETED: {len(unknown_ids)}")
 
     elif data_request == "100":
-        while True:
-            answer = input("If you want current's month enter 'current' or a specific date 'YYYY-MM': ").lower()
-
-            if answer == "current":
-                date = None
-                break
-            else:
-                try:
-                    date = datetime.strptime(answer, "%Y-%m")
-                    if date.year < 2014:
-                        print("Please enter a year starting from 2014.")
-                        continue
-                    else:
-                        date = datetime.strptime(answer, "%Y-%m").strftime("%Y-%m")
-                        break
-                except ValueError:
-                    print("Enter whole numbers (e.g 2026-04) or 'current' for the current month.")
-
+        date = get_dates_from_user()
         for age in AGES:
             print(f"Currently getting: {age}")
+
             # Call the API
             api_response = chess_api.get_top_players(age=age, date=date)
 
@@ -138,7 +133,6 @@ def load_data(data_request: str, data: pd.DataFrame):
     if data_request == "tournament":
         google_sheets.load_tournament_data(df=data)
     elif data_request == "100":
-        print("before loading\n", data)
         google_sheets.load_top_player_sheet(df=data)
 
 
@@ -174,7 +168,7 @@ def main():
             # Fetch student IDS
             student_ids = get_student_ids(gs=google_sheets)
 
-            extract_data(data_request=user_answer, student_ids=student_ids, storage=raw_data_storage)
+            # extract_data(data_request=user_answer, student_ids=student_ids, storage=raw_data_storage)
 
             # ---------------- STEP 2: Load / Transform Data ----------------
             # Load data
@@ -184,6 +178,19 @@ def main():
 
             # ---------------- Step 3: Load data ----------------
             load_data(data_request=user_answer, data=df)
+
+            # Generate report
+            if user_answer == "tournament":
+                today = f"{datetime.now():%Y-%m-%d_%H%M%S}"
+                with open(DATA_DIR / f"missing_ids_{today}.csv", "w", newline="") as f:
+                    writer = csv.writer(f)
+                    writer.writerow(["player_id"])
+
+                    # It's a dictionary
+                    for p_id, data in saved_data.items():
+                        if data is None:
+                            writer.writerow([p_id])
+                print(f"Missing IDs exported to missing_ids_{today}.csv")
 
             # ---------------- Stop Timer ----------------
             elapsed = time.time() - start
