@@ -8,8 +8,8 @@ from pathlib import Path
 class RawStorage:
     """Appends each fetched record to a per-section JSONL (JSON Lines) file."""
 
-    def __init__(self, section: str):
-        self.path = DATA_DIR / f"progress_{date.today()}_{section}.jsonl"  # f"progress_2026-11-19.jsonl"
+    def __init__(self, run_id: str):
+        self.path = DATA_DIR / f"progress_{date.today()}_{run_id}.jsonl"  # f"progress_2026-11-19.jsonl"
 
     def load(self) -> dict:
         """Returns {player_id: api_response} for everything saved so far."""

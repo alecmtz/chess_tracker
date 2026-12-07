@@ -3,6 +3,13 @@ import requests
 from requests import RequestException
 
 
+class ApiError(Exception):
+    """The request failed (network, HTTP error, bad JSON, or rate limit retries exhausted).
+
+    Different from "no data": get_* methods return None when the API answered but had nothing.
+    """
+
+
 class ChessAPI:
     """
     Client for the US Chess ratings API.
@@ -82,6 +89,7 @@ class ChessAPI:
         else:
             url = f"{self.base_endpoint}{ChessAPI.TOP_PLAYERS_ENDPOINT}{age}?Date={date}"
 
+        print(f"what is the url: {url}")
         response = self._get(url, label=f"top players Regular {age}")
 
         if response is None:

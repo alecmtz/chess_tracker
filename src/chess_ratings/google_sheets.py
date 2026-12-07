@@ -96,7 +96,3 @@ class GoogleSheets:
             writer.writerow(headers)
             writer.writerows(rows)
         return path
-
-
-gs = GoogleSheets()
-gs._new_worksheet()
