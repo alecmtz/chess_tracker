@@ -89,7 +89,6 @@ class ChessAPI:
         else:
             url = f"{self.base_endpoint}{ChessAPI.TOP_PLAYERS_ENDPOINT}{age}?Date={date}"
 
-        print(f"what is the url: {url}")
         response = self._get(url, label=f"top players Regular {age}")
 
         if response is None:

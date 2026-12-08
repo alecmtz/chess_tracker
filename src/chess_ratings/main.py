@@ -14,39 +14,47 @@ from raw_storage import RawStorage
 if TYPE_CHECKING:
     import datasets as ds
 
-import json
+import logging
 import time
 import csv
 import transform
 import pandas as pd
 import sys
 
+log = logging.getLogger(__name__)
 
-def run_pipeline(job: ds.DatasetSpec, params: dict, student_ids: list, api: ChessAPI, sheets: GoogleSheets) -> None:
+
+def run_pipeline(spec: ds.DatasetSpec, params: dict, student_ids: list, api: ChessAPI, sheets: GoogleSheets) -> None:
     start = time.time()
-    storage = RawStorage(run_id=job.run_id)
+    storage = RawStorage(run_id=spec.run_id)
 
     # Extract: skip keys we already have, don't record failures so a re-run retries them
     saved = storage.load()
     if saved:
-        print(f"Resuming: {len(saved)} already saved.")
+        log.info("Resuming: %d already saved.", len(saved))
 
     failed = {}
-    for key in job.keys(student_ids):
-        print(f"Da key: {key}")
+    keys = spec.keys(student_ids)
+    for number, key in enumerate(keys, start=1):
         if key in saved:
             continue
         try:
-            response = job.fetch(api, key, params)
+            response = spec.fetch(api, key, params)
         except ApiError as error:
-            print(f"Failed {key}: {error}")
-            failed[key] = error
+            failed[key] = str(error)        # not saved, so the next run retries it
+            log.warning("Failed %s: %s", key, error)
+            continue
+        if response is None:
+            log.info("No data for %s", key)
+        storage.save(key=key, data=response)
+        log.info("COMPLETED %d/%d", number, len(keys))
 
 
 def main():
     print("\n****************** WELCOME TO THE LIFE OF AUTOMATION ******************\n")
 
-    # Initialize google sheets, chess org and data store
+    # Initialize google sheets, chess org, get student ids
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
     gs = GoogleSheets()
     chess_api = ChessAPI()
     student_ids = gs.get_student_ids()
@@ -61,7 +69,7 @@ def main():
         params = {name: func() for name, func in choice.prompts.items()}  # Store as dict {"days": 7}
 
         try:
-            run_pipeline(job=choice, params=params, student_ids=student_ids, api=chess_api, sheets=gs)
+            run_pipeline(spec=choice, params=params, student_ids=student_ids, api=chess_api, sheets=gs)
         except KeyboardInterrupt:
             print("\nProgram interrupted by user. Exiting...")
             sys.exit(130)

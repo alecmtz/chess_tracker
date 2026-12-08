@@ -40,7 +40,6 @@ def ask_date() -> str | None:
     while True:
         answer = input("Enter 'current' or a month 'YYYY-MM': ").strip().lower()
         if answer == "current":
-            print(f"answer: {answer}")
             return None
         try:
             date = datetime.strptime(answer, "%Y-%m")

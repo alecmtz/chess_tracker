@@ -54,7 +54,6 @@ TOURNAMENT = DatasetSpec(
 # ---------------- top 100 ----------------
 def fetch_top_100(api, key, params):
     date = None if params["date"] == "current" else params["date"]
-    print(f"what is api, key, params: ", api, key, params)
     return api.get_top_players(age=key, date=date)
 
 
@@ -79,7 +78,7 @@ TOP_100 = DatasetSpec(
         "reportDate": "Report Date",
     },
     sheet_title="top-100 {today}",
-    run_id="100_{date}",
+    run_id="top-100",
 )
 
 # Storing datasets as a dict w/ the key being the name of the dataset and the value is the dataclass to work with
