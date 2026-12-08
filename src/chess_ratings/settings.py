@@ -21,7 +21,7 @@ SERVICE_ACCOUNT_FILE = SECRETS_DIR / os.environ["SERVICE_ACCOUNT_FILE"]
 # MAX_DELAY = 120             # cap on any single wait
 
 # ---- Pipeline ----
-AGES = ["7andUnder", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18"]  # also: Under21, 50Plus, 65Plus
+AGES = ["7andUnder", "8", "9", "10"] #, "11", "12", "13", "14", "15", "16", "17", "18"]  # also: Under21, 50Plus, 65Plus
 MAX_DAYS_BACK = 15
 MIN_YEAR = 2014
 

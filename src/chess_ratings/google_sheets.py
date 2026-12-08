@@ -7,7 +7,6 @@ import re
 
 from paths import DATA_DIR
 from pathlib import Path
-from gspread.exceptions import WorksheetNotFound
 
 
 class GoogleSheets:

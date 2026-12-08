@@ -1,9 +1,7 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
 
-from datetime import datetime, timedelta
-from paths import DATA_DIR
-from collections import Counter
+from datetime import datetime
 
 from cli import ask_dataset
 from datasets import DATASETS
@@ -17,8 +15,6 @@ if TYPE_CHECKING:
 import logging
 import time
 import csv
-import transform
-import pandas as pd
 import sys
 
 log = logging.getLogger(__name__)
@@ -26,7 +22,10 @@ log = logging.getLogger(__name__)
 
 def run_pipeline(spec: ds.DatasetSpec, params: dict, student_ids: list, api: ChessAPI, sheets: GoogleSheets) -> None:
     start = time.time()
-    storage = RawStorage(run_id=spec.run_id)
+    today = datetime.today().strftime("%Y-%m-%d, %H:%M:%S")
+    print(f"de params: ")
+    print({**params})
+    storage = RawStorage(run_id=spec.run_id.format(**params))   # How format **params work?
 
     # Extract: skip keys we already have, don't record failures so a re-run retries them
     saved = storage.load()
@@ -49,6 +48,18 @@ def run_pipeline(spec: ds.DatasetSpec, params: dict, student_ids: list, api: Che
         storage.save(key=key, data=response)
         log.info("COMPLETED %d/%d", number, len(keys))
 
+    # Transform
+    saved = storage.load()
+    df = spec.transform(saved, params, student_ids)
+
+    # Load
+    if df.empty:
+        log.warning("No rows to load for '%s'", spec.name)
+    else:
+        headers = list(spec.columns.values())
+        df = df.rename(columns=spec.columns)[headers]
+        sheets.write(df, title=spec.sheet_title.format(today=today), headers=headers)
+
 
 def main():
     print("\n****************** WELCOME TO THE LIFE OF AUTOMATION ******************\n")
@@ -57,7 +68,7 @@ def main():
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     gs = GoogleSheets()
     chess_api = ChessAPI()
-    student_ids = gs.get_student_ids()
+    student_ids = gs.get_student_ids()[:5]
 
     while True:
         choice = ask_dataset(datasets=DATASETS)

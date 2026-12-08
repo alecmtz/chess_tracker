@@ -1,38 +1,37 @@
 from dataclasses import dataclass
 from typing import Callable, Any
-
 from cli import ask_days, ask_date
+from chess_api import ChessAPI
 
 import settings
 import transform
+import pandas as pd
 
 
 @dataclass(frozen=True)
 class DatasetSpec:
-    name: str                                   # what the user types in the menu
-    prompts: dict[str, Callable[[], Any]]       # param name -> function that asks the user
-    params: tuple                               # questions to ask up front (names registered in main.PROMPTS)
-    keys: Callable[[list], list]                # what to loop over; None = the student IDs
-    fetch: Callable                             # (api, key, params) - > raw response or None
-    transform: Callable                         # (raw {key: response}, params, student_ids) -> DataFrame, raw col names
-    columns: dict                               # raw field -> sheet header (the single schema)
-    sheet_title: str                            # {today} is filled in with today's date
-    run_id: str                                 # raw-file name; {param} placeholders get the user's answers
+    name: str                                               # what the user types in the menu
+    prompts: dict[str, Callable[[], Any]]                   # param name -> function that asks the user
+    keys: Callable[[list], list]                            # what to loop over
+    fetch: Callable[[ChessAPI, str, dict], dict | None]     # (api, key, params) - > raw response or None
+    transform: Callable[[dict, dict, list], pd.DataFrame]   # (raw, params, student_ids) -> DataFrame, raw col names
+    columns: dict                                           # raw field -> sheet header (the single schema)
+    sheet_title: str                                        # {today} is filled in with today's date
+    run_id: str                                             # raw-file name; {param} placeholders get the user's answers
 
 
 # ---------------- tournament ----------------
-def fetch_tournament(api, key, params):
+def fetch_tournament(api, key, params) -> dict | None:
     return api.get_tournament_data(player_id=key)
 
 
-def transform_tournament(raw, params, student_ids):
+def transform_tournament(raw, params, student_ids) -> pd.DataFrame:
     return transform.filter_recent_tournaments(df=transform.tournament_dataframe(data=raw), days=params["days"])
 
 
 TOURNAMENT = DatasetSpec(
     name="tournament",
     prompts={"days": ask_days},
-    params=("days",),
     keys=lambda student_ids: student_ids,
     fetch=fetch_tournament,
     transform=transform_tournament,
@@ -45,26 +44,27 @@ TOURNAMENT = DatasetSpec(
         "ratingSource": "Rating System",
         "preRating": "Pre-Rating",
         "postRating": "Post-Rating",
+        "format": "Format",
+        "ratingSystem": "Rating System",
     },
-    sheet_title="{today}",
+    sheet_title="tournament_{today}",
     run_id="tournament"
 )
 
 
 # ---------------- top 100 ----------------
-def fetch_top_100(api, key, params):
+def fetch_top_100(api, key, params) -> dict | None:
     date = None if params["date"] == "current" else params["date"]
     return api.get_top_players(age=key, date=date)
 
 
-def transform_top_100(raw, params, student_ids):
+def transform_top_100(raw, params, student_ids) -> pd.DataFrame:
     return transform.filter_top_students(transform.top_100_dataframe(data=raw), student_ids=student_ids)
 
 
 TOP_100 = DatasetSpec(
     name="100",
     prompts={"date": ask_date},
-    params=("date",),
     keys=lambda _: settings.AGES,
     fetch=fetch_top_100,
     transform=transform_top_100,
@@ -77,10 +77,9 @@ TOP_100 = DatasetSpec(
         "category": "Age",
         "reportDate": "Report Date",
     },
-    sheet_title="top-100 {today}",
-    run_id="top-100",
+    sheet_title="top-100_{today}",
+    run_id="top-100_{date}",
 )
 
 # Storing datasets as a dict w/ the key being the name of the dataset and the value is the dataclass to work with
 DATASETS = {dataset.name: dataset for dataset in (TOURNAMENT, TOP_100)}
-

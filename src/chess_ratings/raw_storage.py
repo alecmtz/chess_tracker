@@ -1,8 +1,7 @@
 import json
-from datetime import date
 
+from datetime import date
 from paths import DATA_DIR
-from pathlib import Path
 
 
 class RawStorage:

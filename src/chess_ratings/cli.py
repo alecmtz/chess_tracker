@@ -1,7 +1,7 @@
 """Every question the pipeline can ask the user. To add one: write an ask_* function and register it in PROMPT."""
 from __future__ import annotations
 from typing import TYPE_CHECKING
-from datetime import datetime
+from datetime import datetime, timedelta
 import settings
 
 if TYPE_CHECKING:
@@ -33,19 +33,23 @@ def ask_days() -> int:
 
 def ask_date() -> str | None:
     """Return 'YYYY-MM', or None for the current data available."""
-    date = ""
     today = datetime.today()
     current_month = today.month
     current_year = today.year
+
     while True:
         answer = input("Enter 'current' or a month 'YYYY-MM': ").strip().lower()
+
         if answer == "current":
-            return None
+            prev_month = today.replace(day=1) - timedelta(days=1)
+            answer = datetime.strftime(prev_month, "%Y-%m")
+
         try:
             date = datetime.strptime(answer, "%Y-%m")
         except ValueError:
             print("Use a format like 2026-05, or 'current'")
             continue
+
         if date.year < settings.MIN_YEAR:
             print(f"Please enter a year starting from {settings.MIN_YEAR}.")
             continue
@@ -53,5 +57,6 @@ def ask_date() -> str | None:
             print(f"Data not available yet for the current month. For the most RECENT available data type 'current'. "
                   f"I know a little bit confusing, please blame the developer.")
             continue
+
         return date.strftime("%Y-%m")
 
