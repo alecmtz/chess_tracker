@@ -12,7 +12,7 @@ def top_100_dataframe(data: dict) -> pd.DataFrame:
     return pd.json_normalize(
         records,
         record_path="topPlayers",
-        meta=["category", "reportDate"]
+        meta=["category", "reportDate", "ratingSource"]
     )
 
 
@@ -24,20 +24,25 @@ def tournament_dataframe(data: dict) -> pd.DataFrame:
         if data is not None:
             for s in data["items"]:
                 # Check rating records is not empty
-                s.get("ratingRecords")
-                # Add student id into the dictionary with the rest of all the items from the api response
-                sections.append({**s, "Student Id": player_id})  # copy + inject id
+                if s.get("ratingRecords"):
+                    # Add student id into the dictionary with the rest of all the items from the api response
+                    sections.append({**s, "Student Id": player_id})  # copy + inject id
 
     # Create the dataframe in one go
     return pd.json_normalize(
         sections,
         record_path="ratingRecords",
-        meta=["Student Id", "sectionName", "format", "ratingSystem", ["event", "name"], ["event", "stateCode"], ["event", "endDate"]],
+        meta=[
+            "Student Id", "sectionName", "format", "ratingSystem",
+            ["event", "name"], ["event", "stateCode"], ["event", "endDate"]
+        ],
     )
 
 
 def filter_top_students(df: pd.DataFrame, student_ids) -> pd.DataFrame:
+    # Convert every ID to a str then collect them on a set to avoid duplicates
     my_ids = set(map(str, student_ids))
+    # Find top students, create new df and reset index to 0
     return df[df["id"].isin(my_ids)].reset_index(drop=True)
 
 

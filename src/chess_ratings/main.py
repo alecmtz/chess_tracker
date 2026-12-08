@@ -68,7 +68,7 @@ def main():
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     gs = GoogleSheets()
     chess_api = ChessAPI()
-    student_ids = gs.get_student_ids()[:5]
+    student_ids = gs.get_student_ids()
 
     while True:
         choice = ask_dataset(datasets=DATASETS)

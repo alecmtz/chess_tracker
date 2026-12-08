@@ -69,7 +69,7 @@ class GoogleSheets:
         try:
             worksheet = self._new_worksheet(title=title, rows=l_rows, cols=l_headers)
             worksheet.append_rows([headers, *rows])
-            print(f"Uploaded {rows} rows to tab '{worksheet.title}'")
+            print(f"Data uploaded to tab '{worksheet.title}'")
         except Exception as e:
             backup_path = self._save_backup_csv(rows, headers, title)
             print(f"Upload failed: {e}\nYour data was saved to {backup_path}")
