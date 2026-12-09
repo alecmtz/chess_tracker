@@ -23,8 +23,6 @@ log = logging.getLogger(__name__)
 def run_pipeline(spec: ds.DatasetSpec, params: dict, student_ids: list, api: ChessAPI, sheets: GoogleSheets) -> None:
     start = time.time()
     today = datetime.today().strftime("%Y-%m-%d, %H:%M:%S")
-    print(f"de params: ")
-    print({**params})
     storage = RawStorage(run_id=spec.run_id.format(**params))   # How format **params work?
 
     # Extract: skip keys we already have, don't record failures so a re-run retries them

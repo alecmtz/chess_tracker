@@ -11,14 +11,14 @@ SPREADSHEET_ID = os.environ["SPREADSHEET_ID"]
 SERVICE_ACCOUNT_FILE = SECRETS_DIR / os.environ["SERVICE_ACCOUNT_FILE"]
 
 # ---- US Chess API ----
-# API_BASE_URL = "https:// ratings-api.uschess.org/api/v1/"
-# RATING_TYPE = "Regular"
-# SECTIONS_PAGE_SIZE = 10
-# REQUEST_TIMEOUT = 10        # seconds
-# REQUEST_INTERVAL = 0.5      # polite pause before every request
-# MAX_ATTEMPTS = 5
-# BASE_DELAY = 5              # seconds before the first retry; doubles each time
-# MAX_DELAY = 120             # cap on any single wait
+API_BASE_URL = "https://ratings-api.uschess.org/api/v1/"
+RATING_TYPE = "Regular"
+SECTIONS_PAGE_SIZE = 10
+REQUEST_TIMEOUT = 10        # seconds
+REQUEST_INTERVAL = 0.5      # polite pause before every request
+MAX_ATTEMPTS = 5
+BASE_DELAY = 5              # seconds before the first retry; doubles each time
+MAX_DELAY = 120             # cap on any single wait
 
 # ---- Pipeline ----
 AGES = ["7andUnder", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18"]  # also: Under21, 50Plus, 65Plus

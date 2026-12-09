@@ -31,7 +31,7 @@ def ask_days() -> int:
         print(f"Too ambitious. Please enter a number from 1 to {settings.MAX_DAYS_BACK}. :)")
 
 
-def ask_date() -> str | None:
+def ask_date() -> str:
     """Return 'YYYY-MM', or None for the current data available."""
     today = datetime.today()
     current_month = today.month

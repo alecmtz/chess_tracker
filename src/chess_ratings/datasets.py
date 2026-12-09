@@ -54,8 +54,7 @@ TOURNAMENT = DatasetSpec(
 
 # ---------------- top 100 ----------------
 def fetch_top_100(api, key, params) -> dict | None:
-    date = None if params["date"] == "current" else params["date"]
-    return api.get_top_players(age=key, date=date)
+    return api.get_top_players(age=key, date=params["date"])
 
 
 def transform_top_100(raw, params, student_ids) -> pd.DataFrame:

@@ -11,29 +11,6 @@ from pathlib import Path
 
 class GoogleSheets:
     """Reads student IDs from the Student Information tab and writes result tabs."""
-
-    TOURNAMENT_COLUMN_TITLES = [
-        "Student Id",
-        "Tournament End Date",
-        "Tournament State",
-        "Event",
-        "Section",
-        "Rating System",
-        "Pre-Rating",
-        "Post-Rating"
-    ]
-    TOURNAMENT_NUM_COLUMNS = len(TOURNAMENT_COLUMN_TITLES)
-    TOP_100_COLUMN_TITLES = [
-        "Position",
-        "Student Id",
-        "Gender",
-        "Rating",
-        "State",
-        "Age",
-        "Report Date"
-    ]
-    TOP_100_NUM_COLUMNS = len(TOP_100_COLUMN_TITLES)
-
     def __init__(self):
         # Get access to google account
         self.gc = gspread.service_account(filename=settings.SERVICE_ACCOUNT_FILE)

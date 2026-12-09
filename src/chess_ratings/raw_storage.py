@@ -8,7 +8,7 @@ class RawStorage:
     """Appends each fetched record to a per-section JSONL (JSON Lines) file."""
 
     def __init__(self, run_id: str):
-        self.path = DATA_DIR / f"progress_{date.today()}_{run_id}.jsonl"  # f"progress_2026-11-19.jsonl"
+        self.path = DATA_DIR / f"progress_{date.today()}_{run_id}.jsonl"
 
     def load(self) -> dict:
         """Returns {key: api_response} for everything saved so far."""
