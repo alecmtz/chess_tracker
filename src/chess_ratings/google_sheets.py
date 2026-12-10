@@ -4,9 +4,12 @@ import datetime as dt
 import pandas as pd
 import settings
 import re
+import logging
 
-from paths import DATA_DIR
+from paths import BACKUP_DIR
 from pathlib import Path
+
+log = logging.getLogger(__name__)
 
 
 class GoogleSheets:
@@ -64,11 +67,12 @@ class GoogleSheets:
     @staticmethod
     def _save_backup_csv(rows: list, headers: list[str], title: str) -> Path:
         """ Writes rows to a timestamped CSV next to the script and returns its path. """
-        DATA_DIR.mkdir(parents=True, exist_ok=True)
+        BACKUP_DIR.mkdir(parents=True, exist_ok=True)
         safe_title = re.sub(r"[^\w.-]+", "_", title)
-        path = DATA_DIR / f"backup_{safe_title}_{dt.datetime.now():%Y-%m-%d_%H%M%S}.csv"
+        path = BACKUP_DIR / f"backup_{safe_title}_{dt.datetime.now():%Y-%m-%d_%H%M%S}.csv"
         with open(path, "w", newline="", encoding="utf-8") as f:
             writer = csv.writer(f)
             writer.writerow(headers)
             writer.writerows(rows)
+        log.info("Backup written to %s", path)
         return path

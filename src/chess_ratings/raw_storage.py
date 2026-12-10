@@ -1,14 +1,15 @@
 import json
+import paths
 
 from datetime import date
-from paths import DATA_DIR
+from paths import RAW_DIR
 
 
 class RawStorage:
     """Appends each fetched record to a per-section JSONL (JSON Lines) file."""
 
     def __init__(self, run_id: str):
-        self.path = DATA_DIR / f"progress_{date.today()}_{run_id}.jsonl"
+        self.path = RAW_DIR / f"progress_{date.today()}_{run_id}.jsonl"
 
     def load(self) -> dict:
         """Returns {key: api_response} for everything saved so far."""
@@ -35,6 +36,7 @@ class RawStorage:
             "key": key,
             "data": data
         }
+        paths.RAW_DIR.mkdir(parents=True, exist_ok=True)
         with self.path.open("a", encoding="utf-8") as f:
             f.write(json.dumps(record) + "\n")
 

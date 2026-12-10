@@ -14,6 +14,7 @@ if TYPE_CHECKING:
 
 import logging
 import time
+import paths
 import csv
 import sys
 
@@ -58,6 +59,27 @@ def run_pipeline(spec: ds.DatasetSpec, params: dict, student_ids: list, api: Che
         df = df.rename(columns=spec.columns)[headers]
         sheets.write(df, title=spec.sheet_title.format(today=today), headers=headers)
 
+    # ---------------- Report ----------------
+    _write_report(spec, saved, failed)
+    elapsed = int(time.time() - start)
+    log.info("Done: %d rows, %d not found, %d failed, runtime %dm %ds",
+             len(df), sum(v is None for v in saved.values()), len(failed), elapsed // 60, elapsed % 60)
+
+
+def _write_report(spec, saved: dict, failed: dict) -> None:
+    rows = [(key, "no_data_found", "") for key, data in saved.items() if data is None]
+    rows += [(key, "failed", reason) for key, reason in failed.items()]
+    if not rows:
+        return
+
+    paths.REPORT_DIR.mkdir(parents=True, exist_ok=True)
+    path = paths.REPORT_DIR / f"report_{spec.name}_{datetime.now():%Y-%m-%d_%H%M}.csv"
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(["key", "status", "detail"])
+        writer.writerows(rows)
+    log.info("Report written to %s", path)
+
 
 def main():
     print("\n****************** WELCOME TO THE LIFE OF AUTOMATION ******************\n")
@@ -66,7 +88,7 @@ def main():
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     gs = GoogleSheets()
     chess_api = ChessAPI()
-    student_ids = gs.get_student_ids()
+    student_ids = gs.get_student_ids()[:10]
 
     while True:
         choice = ask_dataset(datasets=DATASETS)
@@ -84,6 +106,7 @@ def main():
             sys.exit(130)
 
         print("****************** END OF THE PROGRAM ******************\n")
+        print("                   (Now a sassy dance)                   \n")
 
 
 if __name__ == "__main__":

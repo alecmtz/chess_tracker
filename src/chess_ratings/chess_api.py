@@ -66,11 +66,6 @@ class ChessAPI:
 
     @staticmethod
     def _backoff_delay(response: requests.Response, attempt: int) -> float:
-        print(" ***** _backoff_delay ******")
-        print(response)
-        print("//////////////////////////////////////////////////////////////////")
-        print(response.headers)
-        print("//////////////////////////////////////////////////////////////////")
         retry_after = response.headers.get("Retry-After")
         if retry_after and retry_after.isdigit():
             return min(int(retry_after), settings.MAX_DELAY)
