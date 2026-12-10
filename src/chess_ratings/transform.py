@@ -46,9 +46,13 @@ def filter_top_students(df: pd.DataFrame, student_ids) -> pd.DataFrame:
     return df[df["id"].isin(my_ids)].reset_index(drop=True)
 
 
-def filter_recent_tournaments(df: pd.DataFrame, days: int = 7) -> pd.DataFrame:
+def filter_recent_tournaments(df: pd.DataFrame, student_ids, days: int = 7) -> pd.DataFrame:
     today = date.today()
+
+    # Only get students from the list provided
+    df = df[df["Student Id"].isin(student_ids)]
+
     cutoff = pd.Timestamp(today - timedelta(days=days))
     end_dates = pd.to_datetime(df["event.endDate"])
-    df = df[end_dates >= cutoff]
-    return df
+    return df[end_dates >= cutoff].reset_index(drop=True)
+

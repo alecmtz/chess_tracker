@@ -26,7 +26,8 @@ def fetch_tournament(api, key, params) -> dict | None:
 
 
 def transform_tournament(raw, params, student_ids) -> pd.DataFrame:
-    return transform.filter_recent_tournaments(df=transform.tournament_dataframe(data=raw), days=params["days"])
+    return transform.filter_recent_tournaments(df=transform.tournament_dataframe(data=raw), student_ids=student_ids,
+                                               days=params["days"])
 
 
 TOURNAMENT = DatasetSpec(
