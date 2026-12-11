@@ -36,6 +36,7 @@ def tournament_dataframe(data: dict) -> pd.DataFrame:
             "Student Id", "sectionName", "format", "ratingSystem",
             ["event", "name"], ["event", "stateCode"], ["event", "endDate"]
         ],
+        errors="ignore"     # in the event of having missed data it will be set as NaN
     )
 
 
