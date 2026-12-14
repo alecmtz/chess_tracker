@@ -49,6 +49,9 @@ def filter_top_students(df: pd.DataFrame, student_ids) -> pd.DataFrame:
 
 
 def filter_recent_tournaments(df: pd.DataFrame, student_ids, days: int = 7) -> pd.DataFrame:
+    if df.empty:
+        return df
+
     today = date.today()
 
     # Only get students from the list provided
