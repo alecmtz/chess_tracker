@@ -7,7 +7,7 @@ import pandas as pd
 import settings
 import transform
 from chess_api import ChessAPI
-from cli import ask_date, ask_days
+from cli import ask_top_date, ask_days, ask_tournaments_date
 
 
 @dataclass(frozen=True)
@@ -34,7 +34,7 @@ def transform_tournament(raw, params, student_ids) -> pd.DataFrame:
 
 TOURNAMENT = DatasetSpec(
     name="tournament",
-    prompts={"days": ask_days},
+    prompts={"days": ask_days, "date": ask_tournaments_date},
     keys=lambda student_ids: student_ids,
     fetch=fetch_tournament,
     transform=transform_tournament,
@@ -66,7 +66,7 @@ def transform_top_100(raw, params, student_ids) -> pd.DataFrame:
 
 TOP_100 = DatasetSpec(
     name="100",
-    prompts={"date": ask_date},
+    prompts={"date": ask_top_date},
     keys=lambda _: settings.AGES,
     fetch=fetch_top_100,
     transform=transform_top_100,

@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 
 import paths
 from chess_api import ApiError, ChessAPI
-from cli import ask_dataset
+from cli import ask_dataset, ask_sub_option
 from datasets import DATASETS
 from google_sheets import GoogleSheets
 from raw_storage import RawStorage
@@ -97,7 +97,13 @@ def main():
             return
 
         # Get params from user - fetch the prompt for the job the user selected
-        params = {name: func() for name, func in choice.prompts.items()}  # Store as dict {"days": 7}
+        # If dataset has more than 1 option ask user again for a choice
+        if len(choice.prompts.items()) > 1:
+            sub_option = ask_sub_option(options=choice.prompts)
+            get_func = choice.prompts.get(sub_option)
+            params = {sub_option: get_func()}
+        else:
+            params = {name: func() for name, func in choice.prompts.items()}  # Store as dict {"days": 7}
 
         try:
             run_pipeline(spec=choice, params=params, student_ids=student_ids, api=chess_api, sheets=gs)
