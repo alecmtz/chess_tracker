@@ -1,9 +1,10 @@
 import logging
 import time
-import requests
-import settings
 
+import requests
 from requests import RequestException
+
+import settings
 
 log = logging.getLogger(__name__)
 

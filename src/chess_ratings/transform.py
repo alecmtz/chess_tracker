@@ -1,5 +1,6 @@
-import pandas as pd
 from datetime import date, timedelta
+
+import pandas as pd
 
 
 def top_100_dataframe(data: dict) -> pd.DataFrame:

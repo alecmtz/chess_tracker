@@ -1,13 +1,14 @@
-import gspread
 import csv
 import datetime as dt
-import pandas as pd
-import settings
-import re
 import logging
-
-from paths import BACKUP_DIR
+import re
 from pathlib import Path
+
+import gspread
+import pandas as pd
+
+import settings
+from paths import BACKUP_DIR
 
 log = logging.getLogger(__name__)
 

@@ -1,7 +1,7 @@
 import json
-import paths
-
 from datetime import date
+
+import paths
 from paths import RAW_DIR
 
 

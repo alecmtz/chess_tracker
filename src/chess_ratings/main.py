@@ -1,22 +1,23 @@
 from __future__ import annotations
-from typing import TYPE_CHECKING
 
 from datetime import datetime
+from typing import TYPE_CHECKING
 
+from chess_api import ApiError, ChessAPI
 from cli import ask_dataset
 from datasets import DATASETS
-from chess_api import ChessAPI, ApiError
 from google_sheets import GoogleSheets
 from raw_storage import RawStorage
 
 if TYPE_CHECKING:
     import datasets as ds
 
-import logging
-import time
-import paths
 import csv
+import logging
 import sys
+import time
+
+import paths
 
 log = logging.getLogger(__name__)
 

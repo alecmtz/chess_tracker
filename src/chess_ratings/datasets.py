@@ -1,11 +1,13 @@
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Callable, Any
-from cli import ask_days, ask_date
-from chess_api import ChessAPI
+from typing import Any
+
+import pandas as pd
 
 import settings
 import transform
-import pandas as pd
+from chess_api import ChessAPI
+from cli import ask_date, ask_days
 
 
 @dataclass(frozen=True)

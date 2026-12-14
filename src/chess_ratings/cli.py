@@ -1,11 +1,13 @@
 """Every question the pipeline can ask the user. To add one: write an ask_* function and register it in PROMPT."""
 from __future__ import annotations
-from typing import TYPE_CHECKING
+
 from datetime import datetime, timedelta
+from typing import TYPE_CHECKING
+
 import settings
 
 if TYPE_CHECKING:
-    import datasets as ds       # Only runs for type checkers, never at runtime
+    import datasets as ds  # Only runs for type checkers, never at runtime
 
 
 def ask_dataset(datasets: dict) -> ds.DatasetSpec | None:
@@ -54,8 +56,8 @@ def ask_date() -> str:
             print(f"Please enter a year starting from {settings.MIN_YEAR}.")
             continue
         elif date.year == current_year and date.month == current_month:
-            print(f"Data not available yet for the current month. For the most RECENT available data type 'current'. "
-                  f"I know a little bit confusing, please blame the developer.")
+            print("Data not available yet for the current month. For the most RECENT available data type 'current'. "
+                  "I know a little bit confusing, please blame the developer.")
             continue
 
         return date.strftime("%Y-%m")

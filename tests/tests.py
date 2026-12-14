@@ -1,4 +1,5 @@
 from unittest.mock import patch
+
 import requests
 from src.chess_ratings.chess_api import ChessAPI
 

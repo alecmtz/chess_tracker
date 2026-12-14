@@ -1,7 +1,9 @@
 """ Every tunable value in one place. Only the two machine-specific values come from .env. """
 
 import os
+
 from dotenv import load_dotenv
+
 from paths import PROJECT_ROOT, SECRETS_DIR
 
 load_dotenv(PROJECT_ROOT / ".env")
