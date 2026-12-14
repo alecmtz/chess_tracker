@@ -4,7 +4,7 @@ import csv
 import logging
 import sys
 import time
-from datetime import UTC, datetime
+from datetime import datetime
 from typing import TYPE_CHECKING
 
 import paths
