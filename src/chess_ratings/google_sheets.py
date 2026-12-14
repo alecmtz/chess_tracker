@@ -52,6 +52,7 @@ class GoogleSheets:
             worksheet.append_rows([headers, *rows])
             print(f"Data uploaded to tab '{worksheet.title}'")
         except Exception as e:
+            log.exception("Upload to Google Sheets failed")
             backup_path = self._save_backup_csv(rows, headers, title)
             print(f"Upload failed: {e}\nYour data was saved to {backup_path}")
 

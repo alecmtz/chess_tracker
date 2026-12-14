@@ -35,7 +35,7 @@ def ask_days() -> int:
 
 def ask_date() -> str:
     """Return 'YYYY-MM', or None for the current data available."""
-    today = datetime.today()
+    today = datetime.now().astimezone()
     current_month = today.month
     current_year = today.year
 

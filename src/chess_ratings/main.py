@@ -1,8 +1,13 @@
 from __future__ import annotations
 
-from datetime import datetime
+import csv
+import logging
+import sys
+import time
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
+import paths
 from chess_api import ApiError, ChessAPI
 from cli import ask_dataset
 from datasets import DATASETS
@@ -12,19 +17,13 @@ from raw_storage import RawStorage
 if TYPE_CHECKING:
     import datasets as ds
 
-import csv
-import logging
-import sys
-import time
-
-import paths
 
 log = logging.getLogger(__name__)
 
 
 def run_pipeline(spec: ds.DatasetSpec, params: dict, student_ids: list, api: ChessAPI, sheets: GoogleSheets) -> None:
     start = time.time()
-    today = datetime.today().strftime("%Y-%m-%d, %H:%M:%S")
+    today = datetime.now().astimezone().strftime("%Y-%m-%d, %H:%M:%S")
     storage = RawStorage(run_id=spec.run_id.format(**params))   # How format **params work?
 
     # Extract: skip keys we already have, don't record failures so a re-run retries them

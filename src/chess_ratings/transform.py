@@ -21,9 +21,9 @@ def top_100_dataframe(data: dict) -> pd.DataFrame:
 def tournament_dataframe(data: dict) -> pd.DataFrame:
     # Create list to collect data in a cheap python container (dict), build the df once at the end
     sections = []
-    for player_id, data in data.items():
-        if data is not None:
-            for s in data["items"]:
+    for player_id, raw_data in data.items():
+        if raw_data is not None:
+            for s in raw_data["items"]:
                 # Check rating records is not empty
                 if s.get("ratingRecords"):
                     # Add student id into the dictionary with the rest of all the items from the api response
