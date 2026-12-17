@@ -21,10 +21,12 @@ if TYPE_CHECKING:
 log = logging.getLogger(__name__)
 
 
-def run_pipeline(spec: ds.DatasetSpec, params: dict, student_ids: list, api: ChessAPI, sheets: GoogleSheets) -> None:
+def run_pipeline(spec: ds.DatasetSpec, student_ids: list, api: ChessAPI, sheets: GoogleSheets,
+                 params: dict | None = None) -> None:
     start = time.time()
     today = datetime.now().astimezone().strftime("%Y-%m-%d, %H:%M:%S")
-    storage = RawStorage(run_id=spec.run_id.format(**params))   # How format **params work?
+    # storage = RawStorage(run_id=spec.run_id.format(**params))   # How format **params work?
+    storage = RawStorage(run_id=spec.run_id)  # How format **params work?
 
     # Extract: skip keys we already have, don't record failures so a re-run retries them
     saved = storage.load()
@@ -88,7 +90,8 @@ def main():
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     gs = GoogleSheets()
     chess_api = ChessAPI()
-    student_ids = gs.get_student_ids()[:60]
+    student_ids = gs.get_student_ids()
+    params = None
 
     while True:
         choice = ask_dataset(datasets=DATASETS)
@@ -100,9 +103,11 @@ def main():
         # Get params from user - fetch the prompt for the job the user selected
         # If dataset has more than 1 option ask user again for a choice
         prompts = choice.prompts
-        name = next(iter(prompts)) if len(prompts) == 1 else ask_sub_option(options=prompts)
-        params = {name: prompts[name]()}    # Call the function that the user choose
-        print(f"params in main: ", params)
+
+        if prompts:
+            name = next(iter(prompts)) if len(prompts) == 1 else ask_sub_option(options=prompts)
+            params = {name: prompts[name]()}    # Call the function that the user choose
+            print(f"params in main: ", params)
 
         try:
             run_pipeline(spec=choice, params=params, student_ids=student_ids, api=chess_api, sheets=gs)

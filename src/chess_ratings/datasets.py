@@ -85,8 +85,43 @@ TOP_100 = DatasetSpec(
         "reportDate": "Report Date",
     },
     sheet_title="top-100_{today}",
-    run_id="top-100_{date}",
+    run_id="top-100",  # run_id="top-100_{date}",
+)
+
+
+# ---------------- member ----------------
+def fetch_members(api, key, params) -> dict | None:
+    return api.get_members(player_id=key)
+
+
+def transform_members(raw, params, student_ids) -> pd.DataFrame:
+    return transform.filter_members_ratings(transform.members_dataframe(data=raw), student_ids)
+
+
+MEMBER = DatasetSpec(
+    name="member",
+    prompts={},
+    keys=lambda student_ids: student_ids,
+    fetch=fetch_members,
+    transform=transform_members,
+    columns={
+        "id": "Student ID",
+        "fideId": "Fide ID",
+        "gender": "Gender",
+        "rank": "Rank",
+        "stateRank": "State Rank",
+        "stateRep": "State Rep",
+        "fideCountry": "Fide Country",
+        "rating": "Rating",
+        "ratingSystem": "Rating System",
+        "isProvisional": "Is Provisional",
+        "floor": "Floor",
+        "status": "Status",
+        "expirationDate": "Expiration Date"
+    },
+    sheet_title="members_{today}",
+    run_id="members"
 )
 
 # Storing datasets as a dict w/ the key being the name of the dataset and the value is the dataclass to work with
-DATASETS = {dataset.name: dataset for dataset in (TOURNAMENT, TOP_100)}
+DATASETS = {dataset.name: dataset for dataset in (TOURNAMENT, TOP_100, MEMBER)}

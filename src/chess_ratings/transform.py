@@ -3,6 +3,22 @@ from datetime import date, timedelta
 import pandas as pd
 
 
+def members_dataframe(data: dict) -> pd.DataFrame:
+    data = [
+        {**ratings}
+        for key, ratings in data.items()
+        if ratings is not None
+    ]
+
+    df = pd.json_normalize(
+        data=data,
+        record_path="ratings",
+        meta=["fideId", "gender", "rank", "stateRank", "id", "stateRep", "expirationDate", "fideCountry", "status"],
+        errors="ignore"  # in the event of having missed data it will be set as NaN
+    )
+    return df
+
+
 def top_100_dataframe(data: dict) -> pd.DataFrame:
     records = [
         {**data, "category": category}
@@ -13,7 +29,8 @@ def top_100_dataframe(data: dict) -> pd.DataFrame:
     return pd.json_normalize(
         records,
         record_path="topPlayers",
-        meta=["category", "reportDate", "ratingSource"]
+        meta=["category", "reportDate", "ratingSource"],
+        errors="ignore"  # in the event of having missed data it will be set as NaN
     )
 
 
@@ -59,3 +76,19 @@ def filter_tournaments(df: pd.DataFrame, student_ids: list, start: str, end: str
     in_window = df["event.endDate"].between(start, end)
 
     return df[in_window].reset_index(drop=True)
+
+
+def filter_members_ratings(df: pd.DataFrame, student_ids: list) -> pd.DataFrame:
+    # Convert every ID to a str then collect them on a set to avoid duplicates
+    student_ids = set(map(str, student_ids))
+    keep = ["R", "Q", "B"]
+
+    # Only get students from the list provided & exclude online ratings
+    df = df[
+        df["id"].isin(student_ids) &
+        df["ratingSystem"].isin(keep)
+    ].reset_index(drop=True)
+
+    print(df)
+    return df
+
