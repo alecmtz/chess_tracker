@@ -6,9 +6,9 @@ import pandas as pd
 
 import settings
 import transform
-from dates import date_window
 from chess_api import ChessAPI
-from cli import ask_top_date, ask_days, ask_tournaments_date
+from cli import ask_days, ask_top_date, ask_tournaments_date
+from dates import date_window
 
 
 @dataclass(frozen=True)

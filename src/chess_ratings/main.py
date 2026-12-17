@@ -107,7 +107,7 @@ def main():
         if prompts:
             name = next(iter(prompts)) if len(prompts) == 1 else ask_sub_option(options=prompts)
             params = {name: prompts[name]()}    # Call the function that the user choose
-            print(f"params in main: ", params)
+            print("params in main: ", params)
 
         try:
             run_pipeline(spec=choice, params=params, student_ids=student_ids, api=chess_api, sheets=gs)

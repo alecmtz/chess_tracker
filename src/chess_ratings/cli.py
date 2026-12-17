@@ -33,7 +33,7 @@ def ask_sub_option(options: dict) -> str | None:
 def ask_days() -> int:
     while True:
         try:
-            days = int(input(f"How many days back?: "))
+            days = int(input("How many days back?: "))
         except ValueError:
             print("Please enter a whole number or I will craaaassh! Jk I won't. :)")
             continue
