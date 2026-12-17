@@ -2,13 +2,13 @@
 
 ![CI](https://github.com/alecmtz/chess_tracker/actions/workflows/ci.yml/badge.svg)
 
-Tracks US Chess results for students and uploads them to Google Sheets. Two reports are available:
+Tracks US Chess results for students and uploads them to Google Sheets. Three reports are available:
 
 | Menu option | What it does |
 |---|---|
-| `tournament` | Recent tournament results for each student (you choose how many days back, 1-15) |
+| `tournament` | Tournament results for each student, either the last N days (any number you choose) or one specific month (2014 onward) |
 | `100` | Which of your students appear in the US Chess top 100 lists (ages 7 and under through 18) for a month |
-
+| `member` | Each student's current Regular (R), Quick (Q) and Blitz (B) ratings, plus member details |
 ---
 
 ## Requirements
