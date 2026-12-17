@@ -23,28 +23,64 @@ class ChessAPI:
         self.session = requests.Session()
 
     # ---------------- endpoints ----------------
-    def get_tournament_data(self, player_id: int, offset: int = 0,
-                            size: int = settings.SECTIONS_PAGE_SIZE) -> dict | None:
-        endpoint = f"members/{player_id}/sections"
-        params = {
-            "Offset": offset,
-            "Size": size
-        }
-        label = f"member {player_id}"
-        data = self._get(endpoint, params, label)
-        return data if data.get("items") else None
+    def get_tournament_data(self, player_id: int, stop_before: str | None = None) -> dict | None:
+        """Fetch a player's sections, newest first, paging until the window is covered. stop_before: 'YYYY-MM-DD'.
+        Stop once a page's oldest section ends before this date."""
 
-    def get_top_players(self, age: str, date: str):
+        endpoint = f"members/{player_id}/sections"
+        items = []
+
+        label = f"member {player_id}"
+
+        for page in range(settings.MAX_PAGES):
+            res = self._get(
+                path=endpoint,
+                params={
+                    "Offset": page * settings.SECTIONS_PAGE_SIZE,
+                    "Size": settings.SECTIONS_PAGE_SIZE
+                },
+                label=label
+            )
+
+            # request failed after retries
+            if res is None:
+                return None
+
+            # check student has tournament data
+            if res.get("items"):
+                batch = res["items"]
+                items.extend(batch)
+            else:
+                return None
+
+            # check there's a next page
+            if not res.get("hasNextPage"):
+                break
+
+            # check we have data until the requested date
+            if stop_before and batch and batch[-1]["endDate"] < stop_before:
+                break
+
+        return {"items": items}     # returning data in its original format from API response
+
+    def get_top_players(self, age: str, date: str) -> dict | None:
         endpoint = f"top-players/{settings.RATING_TYPE}{age}"
         params = {
             "Date": date,
         }
         label = f"top-players {settings.RATING_TYPE} {age}"
-        data = self._get(endpoint, params, label)
+        data = self._get(path=endpoint, params=params, label=label)
         return data if data.get("topPlayers") else None
 
+    def get_members(self, player_id: int) -> dict | None:
+        endpoint = f"members/{player_id}"
+        label = f"member {player_id}"
+
+        data = self._get(path=endpoint, label=label)
+        return data
+
     # ---------------- transport ----------------
-    def _get(self, path: str, params: dict, label: str) -> dict:
+    def _get(self, path: str, label: str, params: dict | None = None) -> dict:
         """GET + parse JSON with throttling and backoff on 429 Raises ApiError on failure."""
         url = f"{self.base_url}{path}"
         for attempt in range(settings.MAX_ATTEMPTS):

@@ -7,7 +7,8 @@ import pandas as pd
 import settings
 import transform
 from chess_api import ChessAPI
-from cli import ask_date, ask_days
+from cli import ask_days, ask_top_date, ask_tournaments_date
+from dates import date_window
 
 
 @dataclass(frozen=True)
@@ -24,17 +25,19 @@ class DatasetSpec:
 
 # ---------------- tournament ----------------
 def fetch_tournament(api, key, params) -> dict | None:
-    return api.get_tournament_data(player_id=key)
+    start, _ = date_window(params)
+    return api.get_tournament_data(player_id=key, stop_before=start)
 
 
 def transform_tournament(raw, params, student_ids) -> pd.DataFrame:
-    return transform.filter_recent_tournaments(df=transform.tournament_dataframe(data=raw), student_ids=student_ids,
-                                               days=params["days"])
+    start, end = date_window(params)
+    df = transform.tournament_dataframe(data=raw)
+    return transform.filter_tournaments(df=df, student_ids=student_ids, start=start, end=end)
 
 
 TOURNAMENT = DatasetSpec(
     name="tournament",
-    prompts={"days": ask_days},
+    prompts={"days": ask_days, "date": ask_tournaments_date},
     keys=lambda student_ids: student_ids,
     fetch=fetch_tournament,
     transform=transform_tournament,
@@ -66,7 +69,7 @@ def transform_top_100(raw, params, student_ids) -> pd.DataFrame:
 
 TOP_100 = DatasetSpec(
     name="100",
-    prompts={"date": ask_date},
+    prompts={"date": ask_top_date},
     keys=lambda _: settings.AGES,
     fetch=fetch_top_100,
     transform=transform_top_100,
@@ -82,8 +85,43 @@ TOP_100 = DatasetSpec(
         "reportDate": "Report Date",
     },
     sheet_title="top-100_{today}",
-    run_id="top-100_{date}",
+    run_id="top-100",  # run_id="top-100_{date}",
+)
+
+
+# ---------------- member ----------------
+def fetch_members(api, key, params) -> dict | None:
+    return api.get_members(player_id=key)
+
+
+def transform_members(raw, params, student_ids) -> pd.DataFrame:
+    return transform.filter_members_ratings(transform.members_dataframe(data=raw), student_ids)
+
+
+MEMBER = DatasetSpec(
+    name="member",
+    prompts={},
+    keys=lambda student_ids: student_ids,
+    fetch=fetch_members,
+    transform=transform_members,
+    columns={
+        "id": "Student ID",
+        "fideId": "Fide ID",
+        "gender": "Gender",
+        "rank": "Rank",
+        "stateRank": "State Rank",
+        "stateRep": "State Rep",
+        "fideCountry": "Fide Country",
+        "rating": "Rating",
+        "ratingSystem": "Rating System",
+        "isProvisional": "Is Provisional",
+        "floor": "Floor",
+        "status": "Status",
+        "expirationDate": "Expiration Date"
+    },
+    sheet_title="members_{today}",
+    run_id="members"
 )
 
 # Storing datasets as a dict w/ the key being the name of the dataset and the value is the dataclass to work with
-DATASETS = {dataset.name: dataset for dataset in (TOURNAMENT, TOP_100)}
+DATASETS = {dataset.name: dataset for dataset in (TOURNAMENT, TOP_100, MEMBER)}
