@@ -23,16 +23,40 @@ class ChessAPI:
         self.session = requests.Session()
 
     # ---------------- endpoints ----------------
-    def get_tournament_data(self, player_id: int, offset: int = 0,
-                            size: int = settings.SECTIONS_PAGE_SIZE) -> dict | None:
+    def get_tournament_data(self, player_id: int, stop_before: str | None = None) -> dict | None:
+        """Fetch a player's sections, newest first, paging until the window is covered. stop_before: 'YYYY-MM-DD'.
+        Stop once a page's oldest section ends before this date."""
+
         endpoint = f"members/{player_id}/sections"
-        params = {
-            "Offset": offset,
-            "Size": size
-        }
+        items = []
+
         label = f"member {player_id}"
-        data = self._get(endpoint, params, label)
-        return data if data.get("items") else None
+
+        for page in range(settings.MAX_PAGES):
+            res = self._get(
+                path=endpoint,
+                params={
+                    "Offset": page * settings.SECTIONS_PAGE_SIZE,
+                    "Size": settings.SECTIONS_PAGE_SIZE
+                },
+                label=label
+            )
+
+            if res is None:     # request failed after retries
+                return None
+
+            if res.get("items"):    # check student has tournament data
+                batch = res["items"]
+                items.extend(batch)
+            else:
+                return None
+
+            if not res.get("hasNextPage"):
+                break
+            if stop_before and batch and batch[-1]["endDate"] < stop_before:
+                break
+
+        return {"items": items}     # returning data in its original format from API response
 
     def get_top_players(self, age: str, date: str):
         endpoint = f"top-players/{settings.RATING_TYPE}{age}"

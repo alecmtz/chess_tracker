@@ -88,22 +88,21 @@ def main():
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     gs = GoogleSheets()
     chess_api = ChessAPI()
-    student_ids = gs.get_student_ids()
+    student_ids = gs.get_student_ids()[:60]
 
     while True:
         choice = ask_dataset(datasets=DATASETS)
+
         if choice is None:
             print("Goodbye! ;)")
             return
 
         # Get params from user - fetch the prompt for the job the user selected
         # If dataset has more than 1 option ask user again for a choice
-        if len(choice.prompts.items()) > 1:
-            sub_option = ask_sub_option(options=choice.prompts)
-            get_func = choice.prompts.get(sub_option)
-            params = {sub_option: get_func()}
-        else:
-            params = {name: func() for name, func in choice.prompts.items()}  # Store as dict {"days": 7}
+        prompts = choice.prompts
+        name = next(iter(prompts)) if len(prompts) == 1 else ask_sub_option(options=prompts)
+        params = {name: prompts[name]()}    # Call the function that the user choose
+        print(f"params in main: ", params)
 
         try:
             run_pipeline(spec=choice, params=params, student_ids=student_ids, api=chess_api, sheets=gs)

@@ -41,23 +41,21 @@ def tournament_dataframe(data: dict) -> pd.DataFrame:
     )
 
 
-def filter_top_students(df: pd.DataFrame, student_ids) -> pd.DataFrame:
+def filter_top_students(df: pd.DataFrame, student_ids: list) -> pd.DataFrame:
     # Convert every ID to a str then collect them on a set to avoid duplicates
     my_ids = set(map(str, student_ids))
     # Find top students, create new df and reset index to 0
     return df[df["id"].isin(my_ids)].reset_index(drop=True)
 
 
-def filter_recent_tournaments(df: pd.DataFrame, student_ids, days: int = 7) -> pd.DataFrame:
+def filter_tournaments(df: pd.DataFrame, student_ids: list, start: str, end: str) -> pd.DataFrame:
     if df.empty:
         return df
-
-    today = date.today()
 
     # Only get students from the list provided
     df = df[df["Student Id"].isin(student_ids)]
 
-    cutoff = pd.Timestamp(today - timedelta(days=days))
-    end_dates = pd.to_datetime(df["event.endDate"])
-    return df[end_dates >= cutoff].reset_index(drop=True)
+    # Get rows that are within the date window
+    in_window = df["event.endDate"].between(start, end)
 
+    return df[in_window].reset_index(drop=True)

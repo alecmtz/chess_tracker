@@ -6,6 +6,7 @@ import pandas as pd
 
 import settings
 import transform
+from dates import date_window
 from chess_api import ChessAPI
 from cli import ask_top_date, ask_days, ask_tournaments_date
 
@@ -24,12 +25,14 @@ class DatasetSpec:
 
 # ---------------- tournament ----------------
 def fetch_tournament(api, key, params) -> dict | None:
-    return api.get_tournament_data(player_id=key)
+    start, _ = date_window(params)
+    return api.get_tournament_data(player_id=key, stop_before=start)
 
 
 def transform_tournament(raw, params, student_ids) -> pd.DataFrame:
-    return transform.filter_recent_tournaments(df=transform.tournament_dataframe(data=raw), student_ids=student_ids,
-                                               days=params["days"])
+    start, end = date_window(params)
+    df = transform.tournament_dataframe(data=raw)
+    return transform.filter_tournaments(df=df, student_ids=student_ids, start=start, end=end)
 
 
 TOURNAMENT = DatasetSpec(
