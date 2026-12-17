@@ -10,6 +10,17 @@ if TYPE_CHECKING:
     import datasets as ds  # Only runs for type checkers, never at runtime
 
 
+def ask_country(options: list) -> str | None:
+    """Returns the chosen DatasetSpec, or None if the user typed 'exit'."""
+    while True:
+        choice = input(f"Type one of {list(options)} or 'exit': ").strip().lower()
+        if choice == 'exit':
+            return None
+        if choice in options:
+            return choice
+        print(f"Whooops.. try again. Options: {', '.join(options)}")
+
+
 def ask_dataset(datasets: dict) -> ds.DatasetSpec | None:
     """Returns the chosen DatasetSpec, or None if the user typed 'exit'."""
     while True:

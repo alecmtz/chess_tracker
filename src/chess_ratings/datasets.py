@@ -21,8 +21,11 @@ class DatasetSpec:
     columns: dict                                           # raw field -> sheet header (the single schema)
     sheet_title: str                                        # {today} is filled in with today's date
     run_id: str                                             # raw-file name; {param} placeholders get the user's answers
+    student_list: str                                       # get the student list for the spec
+    country: str                                            # identify the datasets country
 
 
+# -------------------- US --------------------
 # ---------------- tournament ----------------
 def fetch_tournament(api, key, params) -> dict | None:
     start, _ = date_window(params)
@@ -35,7 +38,7 @@ def transform_tournament(raw, params, student_ids) -> pd.DataFrame:
     return transform.filter_tournaments(df=df, student_ids=student_ids, start=start, end=end)
 
 
-TOURNAMENT = DatasetSpec(
+US_TOURNAMENT = DatasetSpec(
     name="tournament",
     prompts={"days": ask_days, "date": ask_tournaments_date},
     keys=lambda student_ids: student_ids,
@@ -54,7 +57,9 @@ TOURNAMENT = DatasetSpec(
         "ratingSystem": "Rating System",
     },
     sheet_title="tournament_{today}",
-    run_id="tournament"
+    run_id="tournament",
+    student_list=settings.US_STUDENT_ID_COLUMN,
+    country="usa"
 )
 
 
@@ -67,7 +72,7 @@ def transform_top_100(raw, params, student_ids) -> pd.DataFrame:
     return transform.filter_top_students(transform.top_100_dataframe(data=raw), student_ids=student_ids)
 
 
-TOP_100 = DatasetSpec(
+US_TOP_100 = DatasetSpec(
     name="100",
     prompts={"date": ask_top_date},
     keys=lambda _: settings.AGES,
@@ -86,6 +91,8 @@ TOP_100 = DatasetSpec(
     },
     sheet_title="top-100_{today}",
     run_id="top-100",  # run_id="top-100_{date}",
+    student_list=settings.US_STUDENT_ID_COLUMN,
+    country="usa"
 )
 
 
@@ -98,7 +105,7 @@ def transform_members(raw, params, student_ids) -> pd.DataFrame:
     return transform.filter_members_ratings(transform.members_dataframe(data=raw), student_ids)
 
 
-MEMBER = DatasetSpec(
+US_MEMBER = DatasetSpec(
     name="member",
     prompts={},
     keys=lambda student_ids: student_ids,
@@ -120,8 +127,66 @@ MEMBER = DatasetSpec(
         "expirationDate": "Expiration Date"
     },
     sheet_title="members_{today}",
-    run_id="members"
+    run_id="members",
+    student_list=settings.US_STUDENT_ID_COLUMN,
+    country="usa"
+)
+
+# -------------------- CAN --------------------
+# ---------------- member ----------------
+CAN_MEMBER = DatasetSpec(
+    name="member",
+    prompts={},
+    keys=lambda student_ids: student_ids,
+    fetch=fetch_members,
+    transform=transform_members,
+    columns={
+        "cfc_id": "Student ID",
+        "fide_id": "Fide ID",
+        "addr_city": "City",
+        "addr_province": "Province",
+        "regular_rating": "Regular Rating",
+        "quick_rating": "Quick Rating",
+    },
+    sheet_title="can_members_{today}",
+    run_id="can_members",
+    student_list=settings.CAN_STUDENT_ID_COLUMN,
+    country="can"
+)
+
+# ---------------- tournament ----------------
+CAN_TOURNAMENT = DatasetSpec(
+    name="tournament",
+    prompts={},
+    keys=lambda student_ids: student_ids,
+    fetch=fetch_members,
+    transform=transform_members,
+    columns={
+        "cfc_id": "Student ID",
+        "fide_id": "Fide ID",
+        "name": "Tournament Name",
+        "date_end": "Tournament End Date",
+        "rating_type": "Rating Type",
+        "games_played": "Games Played",
+        "score": "Score",
+        "rating_pre": "Pre Rating",
+        "rating_perf": "Perf Rating",
+        "rating_post": "Post Rating",
+        "rating_indicator": "Highest Rating"
+    },
+    sheet_title="can_tournament_{today}",
+    run_id="can_tournament",
+    student_list=settings.CAN_STUDENT_ID_COLUMN,
+    country="can"
 )
 
 # Storing datasets as a dict w/ the key being the name of the dataset and the value is the dataclass to work with
-DATASETS = {dataset.name: dataset for dataset in (TOURNAMENT, TOP_100, MEMBER)}
+ALL_DATASETS = (US_TOURNAMENT, US_TOP_100, US_MEMBER, CAN_MEMBER, CAN_TOURNAMENT)
+
+usa_dict = {dataset.name: dataset for dataset in ALL_DATASETS if dataset.country == "usa"}
+can_dict = {dataset.name: dataset for dataset in ALL_DATASETS if dataset.country == "can"}
+
+DATASETS = {
+    "usa": usa_dict,
+    "can": can_dict
+}

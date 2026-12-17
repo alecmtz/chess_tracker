@@ -1,14 +1,21 @@
+from __future__ import annotations
+
 import csv
 import datetime as dt
 import logging
 import re
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import gspread
 import pandas as pd
 
+
 import settings
 from paths import BACKUP_DIR
+
+if TYPE_CHECKING:
+    import datasets as ds  # Only runs for type checkers, never at runtime
 
 log = logging.getLogger(__name__)
 
@@ -22,14 +29,14 @@ class GoogleSheets:
         # Get the sheets
         self.spreadsheet = self.gc.open_by_key(settings.SPREADSHEET_ID)  # Fetch the main spreadsheet
 
-    def get_student_ids(self) -> list:
+    def get_student_ids(self, students: str) -> list:
         """Student IDs with blanks and duplicates removed (order kept)."""
         records = self.spreadsheet.worksheet(settings.STUDENT_WORKSHEET).get_all_records()
         ids = []
         for record in records:
             # Clean up columns -  we cast as str to make you numerical values come back as strings
             row = {str(key).lower().replace(" ", "_").replace("-", "_"): value for key, value in record.items()}
-            student_id = row.get(settings.STUDENT_ID_COLUMN)
+            student_id = row.get(students)
             if student_id not in ("", None):    # Checks whether a value is absent
                 ids.append(student_id)
 

@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 
 import paths
 from chess_api import ApiError, ChessAPI
-from cli import ask_dataset, ask_sub_option
+from cli import ask_dataset, ask_sub_option, ask_country
 from datasets import DATASETS
 from google_sheets import GoogleSheets
 from raw_storage import RawStorage
@@ -90,33 +90,39 @@ def main():
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     gs = GoogleSheets()
     chess_api = ChessAPI()
-    student_ids = gs.get_student_ids()
     params = None
 
     while True:
-        choice = ask_dataset(datasets=DATASETS)
 
-        if choice is None:
+        country = ask_country(options=DATASETS.keys())
+
+        if country is None:
             print("Goodbye! ;)")
             return
 
-        # Get params from user - fetch the prompt for the job the user selected
-        # If dataset has more than 1 option ask user again for a choice
-        prompts = choice.prompts
+        choice = ask_dataset(datasets=DATASETS.get(country))
+        student_ids = gs.get_student_ids(students=choice.student_list)   # reset student ids at the end of the run?
 
-        if prompts:
-            name = next(iter(prompts)) if len(prompts) == 1 else ask_sub_option(options=prompts)
-            params = {name: prompts[name]()}    # Call the function that the user choose
-            print("params in main: ", params)
+        print(f"the choice: {choice.student_list}")
+        print(student_ids)
 
-        try:
-            run_pipeline(spec=choice, params=params, student_ids=student_ids, api=chess_api, sheets=gs)
-        except KeyboardInterrupt:
-            print("\nProgram interrupted by user. Exiting...")
-            sys.exit(130)
-
-        print("****************** END OF THE PROGRAM ******************\n")
-        print("                   (Now a sassy dance)                   \n")
+        # # Get params from user - fetch the prompt for the job the user selected
+        # # If dataset has more than 1 option ask user again for a choice
+        # prompts = choice.prompts
+        #
+        # if prompts:
+        #     name = next(iter(prompts)) if len(prompts) == 1 else ask_sub_option(options=prompts)
+        #     params = {name: prompts[name]()}    # Call the function that the user choose
+        #     print("params in main: ", params)
+        #
+        # try:
+        #     run_pipeline(spec=choice, params=params, student_ids=student_ids, api=chess_api, sheets=gs)
+        # except KeyboardInterrupt:
+        #     print("\nProgram interrupted by user. Exiting...")
+        #     sys.exit(130)
+        #
+        # print("****************** END OF THE PROGRAM ******************\n")
+        # print("                   (Now a sassy dance)                   \n")
 
 
 if __name__ == "__main__":

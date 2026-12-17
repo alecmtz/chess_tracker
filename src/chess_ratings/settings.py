@@ -31,6 +31,7 @@ TOURNAMENTS_MIN_YEAR = 2014
 
 # ---- Google Sheets ----
 STUDENT_WORKSHEET = "Student Information"
-STUDENT_NAME_COLUMN = "student_name"
-STUDENT_ID_COLUMN = "student_id"    # header after lowercasing and replacing spaces with underscores
+US_STUDENT_NAME_COLUMN = "student_name"
+US_STUDENT_ID_COLUMN = "us_student_id"    # header after lowercasing and replacing spaces with underscores
+CAN_STUDENT_ID_COLUMN = "can_student_id"
 SHEET_ROW_BUFFER = 10
